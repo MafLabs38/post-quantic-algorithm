@@ -45,10 +45,18 @@
         <div class="stage"><canvas id="c1-canvas"></canvas></div>
         <p id="c1-stats" class="stats"></p>
         <div class="controls">
+          <label class="slider">
+            <span data-i18n="c1.scramble"></span>
+            <input id="c1-steps" type="range" min="0" max="5" step="0.01" value="0" />
+          </label>
+        </div>
+        <div class="controls">
           <button id="c1-toggle" type="button" class="primary"></button>
+          <button id="c1-all" type="button"></button>
           <button id="c1-new" type="button" data-i18n="c1.newKeys"></button>
         </div>
         <p class="hint" data-i18n="c1.hint"></p>
+        <p id="c1-surprise" class="takeaway" data-i18n="c1.surprise" hidden></p>
       </section>
 
       <section id="c2" class="chapter">
@@ -57,23 +65,21 @@
           <h2 data-i18n="c2.title"></h2>
         </div>
         <p data-i18n-html="c2.bodyHtml"></p>
-        <div class="frames">
-          <div class="frame">
-            <div class="stage"><canvas id="c2-bob-canvas" class="draggable"></canvas></div>
-            <p id="c2-bob" class="verdict bob"></p>
-          </div>
-          <div class="frame">
-            <div class="stage"><canvas id="c2-eve-canvas" class="draggable"></canvas></div>
-            <p id="c2-eve" class="verdict eve"></p>
-          </div>
+        <div class="stage"><canvas id="c2-canvas" class="draggable"></canvas></div>
+        <div class="basis-slider">
+          <span class="bob" data-i18n="c2.bobEnd"></span>
+          <input id="c2-basis" type="range" min="0" max="3" step="0.01" value="0" />
+          <span class="eve" data-i18n="c2.eveEnd"></span>
         </div>
+        <p id="c2-verdict" class="verdict"></p>
         <div class="controls">
-          <button id="c2-reroll" type="button" class="primary" data-i18n="c2.reroll"></button>
+          <button id="c2-play" type="button" class="primary"></button>
+          <button id="c2-reroll" type="button" data-i18n="c2.reroll"></button>
         </div>
         <div class="controls">
           <label class="slider">
             <span data-i18n="c2.noise"></span>
-            <input id="c2-noise" type="range" min="0" max="0.8" step="0.01" value="0.22" />
+            <input id="c2-noise" type="range" min="0" max="0.8" step="0.01" value="0.2" />
           </label>
         </div>
         <p class="hint" data-i18n="c2.hint"></p>

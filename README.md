@@ -5,13 +5,14 @@ A playful, interactive page that shows why lattice-based cryptography (the famil
 
 ## The four chapters
 
-1. **One lattice, two points of view.** A good basis (short, nearly orthogonal vectors) turns into a bad one (long,
-   nearly parallel vectors) through elementary moves. The points never move: it is the same lattice.
-2. **The same message, seen by Bob and by Eve.** Two panels show the same world (same points, same message, same
-   noise), each cut into cells with its owner's basis, every lattice point at the centre of its cell: squares for
-   Bob, long blades as thin as they are long for Eve (same area). Decrypting is finding which cell the ciphertext
-   falls in (Babai's rounding); 150 noise draws show how often each one stays in the right cell. A Monte Carlo
-   chart shows both success rates against the noise.
+1. **Same coordinates, two bases.** The points with coordinates −4…4 are drawn in the current basis, joined by their
+   grid, with the cell (2, 2)–(4, 4) highlighted. A slider scrambles the basis step by step: the square becomes a
+   flatter and flatter diamond. On demand, the whole lattice appears behind it, unchanged: same lattice, other recipe.
+2. **The same noise, two bases.** One close-up scene on the message, the origin. A slider moves from Bob's basis to
+   Eve's: the lattice points stay put but change names (their coordinates in the current basis), and the cell around
+   the message turns from a square into a thin blade. A fixed cloud of 150 noise draws turns red where it leaves the
+   cell (Babai's rounding fails); the ciphertext can be dragged. A Monte Carlo chart shows both success rates against
+   the noise.
 3. **Your turn: you are Eve.** Straighten the public basis by hand, or let Lagrange–Gauss reduction do it. Easy in
    2D; the page then gives the order of magnitude for ML-KEM-512/768/1024 (core-SVP estimates of the Kyber
    specification).

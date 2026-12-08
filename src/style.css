@@ -321,15 +321,21 @@ button.primary:hover:not(:disabled) {
   accent-color: var(--noise);
 }
 
-.frames {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.basis-slider {
+  display: flex;
+  align-items: center;
   gap: 0.8rem;
-  margin-top: 1.2rem;
+  margin: 0.4rem 0 0.8rem;
+  font-weight: 700;
 }
 
-.frame .stage {
-  margin: 0 0 0.5rem;
+.basis-slider span {
+  white-space: nowrap;
+}
+
+.basis-slider input {
+  flex: 1;
+  accent-color: var(--eve);
 }
 
 /* Chapter 2 */
@@ -493,12 +499,13 @@ footer {
     font-size: 16px;
   }
 
-  .frames {
-    grid-template-columns: 1fr;
-  }
-
   .moves button {
     flex-basis: calc(50% - 0.6rem);
+  }
+
+  .basis-slider {
+    gap: 0.5rem;
+    font-size: 0.9rem;
   }
 
   .send {

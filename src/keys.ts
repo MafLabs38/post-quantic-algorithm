@@ -11,7 +11,7 @@ export interface KeyPair {
   readonly steps: readonly Step[];
 }
 
-const SCRAMBLE_MOVES = 5;
+const SCRAMBLE_MOVES = 2; // about 18°: Eve's cells are visibly diamonds, and thin enough for the noise to escape
 
 function generate(): KeyPair {
   const turn = random() * Math.PI * 2;
