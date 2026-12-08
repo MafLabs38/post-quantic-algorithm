@@ -12,7 +12,7 @@ RUN SITE_URL="$SITE_URL" npm run build
 # Runtime: Alpine and its own nginx package, which Alpine patches faster than the official nginx images are rebuilt.
 # nginx runs as its own user (uid 101, gid 102), listens on 8080 and writes only to /tmp. The site files belong to root and are read-only for
 # it. Run the container with a read-only root filesystem and a tmpfs on /tmp.
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 # hadolint ignore=DL3017,DL3018
 RUN apk upgrade --no-cache && apk add --no-cache nginx && rm -f /etc/nginx/http.d/*.conf
 COPY nginx-main.conf /etc/nginx/nginx.conf
