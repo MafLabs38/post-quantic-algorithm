@@ -24,7 +24,7 @@ basis), whereas ML-KEM rests on Module-LWE (chapter 4). Everything is a toy, wit
 
 - [Vite](https://vite.dev) + TypeScript, no framework, Canvas 2D. About 13 kB of gzipped JavaScript.
 - Randomness from the Web Crypto API (`crypto.getRandomValues`).
-- Served by an unprivileged nginx (`nginxinc/nginx-unprivileged`, uid 101, port 8080) with a strict
+- Served by Alpine's nginx package, unprivileged (uid 101, port 8080) with a strict
   Content-Security-Policy: no inline script or style, no third-party resource, no request other than `GET`/`HEAD`.
 
 ## Develop
