@@ -15,7 +15,7 @@ const fr = {
   "c1.bodyHtml":
     "Un <em>réseau</em>, c'est une grille infinie de points&nbsp;: tout ce qu'on atteint en additionnant deux vecteurs autant de fois qu'on veut. Mais la même grille se décrit avec des vecteurs très différents. <span class='bob'>Bob</span> garde pour lui une <strong>bonne base</strong>&nbsp;: deux vecteurs courts, presque perpendiculaires. Il publie une <strong>mauvaise base</strong>&nbsp;: deux vecteurs longs, presque parallèles. Mêmes points, autre perspective.",
   "c1.hint":
-    "Chaque étape remplace un vecteur par sa somme avec l'autre : les points ne bougent pas d'un pixel, et l'aire de la cellule reste la même. Mais regarder la grille avec l'une ou l'autre base, ça change tout : c'est le chapitre suivant.",
+    "Chaque étape remplace un vecteur par sa somme avec l'autre : les points ne bougent pas d'un pixel, et l'aire de la cellule reste la même. Mais découper le plan avec l'une ou l'autre base, ça change tout : c'est le chapitre suivant.",
   "c1.toPublic": "Brouiller la base ▶",
   "c1.toPrivate": "◀ Revenir à la bonne base",
   "c1.newKeys": "Nouvelle clé",
@@ -26,25 +26,24 @@ const fr = {
 
   "c2.title": "Le même message, vu par Bob et vu par Ève",
   "c2.bodyHtml":
-    "Chacun regarde la grille <strong>dans son propre repère</strong>&nbsp;: ses deux vecteurs deviennent ses axes, et chaque point du réseau prend des coordonnées entières. Résultat&nbsp;: dans son repère, chacun voit une grille bien carrée. Toute la différence est dans ce que devient le <span class='noise'>bruit</span>. Le message (en blanc) est un point du réseau&nbsp;; le chiffré (en jaune) est ce point un peu décalé. Pour déchiffrer, on arrondit le point jaune à la case la plus proche (l'arrondi de Babai). Chez Bob, le bruit reste un petit nuage rond&nbsp;; chez Ève, le changement de repère l'étire en une aiguille qui traverse des dizaines de cases.",
+    "Chacun découpe le plan en <strong>cases avec sa propre base</strong>&nbsp;: chaque point du réseau est au centre de sa case. Bob a des cases carrées&nbsp;; Ève, avec la mauvaise base, des cases tout en longueur, fines comme des lames. Le message (en blanc) est un point du réseau&nbsp;; le chiffré (en jaune) est ce point un peu décalé par le <span class='noise'>bruit</span>. Déchiffrer, c'est regarder <strong>dans quelle case tombe le point jaune</strong> (l'arrondi de Babai)&nbsp;: chez Bob, celle du message&nbsp;; chez Ève, presque jamais.",
   "c2.hint":
-    "Touchez une case pour y poser le message, faites glisser le point jaune dans l'un ou l'autre repère : vous êtes le bruit. Les petits points jaunes sont 150 autres tirages du même bruit.",
+    "Touchez un point pour y poser le message, faites glisser le point jaune dans l'un ou l'autre panneau. Les petits points jaunes sont 150 autres tirages du même bruit : le même nuage des deux côtés, mais pas dans les mêmes cases.",
   "c2.noise": "Bruit",
   "c2.reroll": "Nouveau bruit",
-  "c2.replay": "▶ Revoir le changement de repère",
-  "c2.world": "le monde, tel qu'il est",
-  "c2.bobFrame": "Repère de Bob (bonne base)",
-  "c2.eveFrame": "Repère d'Ève (mauvaise base)",
-  "c2.bobLine": "Bob : message en {m}, il arrondit à {r}",
-  "c2.eveLine": "Ève : message en {m}, elle arrondit à {r}",
-  "c2.spread": "le bruit s'étale sur ≈ {n} cases",
+  "c2.bobFrame": "Les cases de Bob (bonne base)",
+  "c2.eveFrame": "Les cases d'Ève (mauvaise base)",
+  "c2.bobLine": "Bob : message en {m}, le chiffré tombe dans la case de {r}",
+  "c2.eveLine": "Ève : message en {m}, le chiffré tombe dans la case de {r}",
+  "c2.inCell": "{n} tirages sur 150 dans la bonne case",
+  "c2.cellSize": "cases de {l} × {w}",
   "c2.message": "message",
   "c2.cipher": "chiffré",
   "c2.chartTitle": "Taux de réussite selon le bruit (400 essais par point)",
   "c2.chartBob": "Bob (bonne base)",
   "c2.chartEve": "Ève (mauvaise base)",
   "c2.takeaway":
-    "Mêmes points, même message, même bruit. Mais dans le repère d'Ève, le bruit est démesuré : l'arrondi tombe n'importe où.",
+    "Mêmes points, même message, même bruit. Seule la forme des cases change : celles d'Ève sont si fines que le bruit en sort presque toujours.",
 
   "c3.title": "À vous de jouer : vous êtes Ève",
   "c3.bodyHtml":
@@ -113,7 +112,7 @@ const en: Record<Key, string> = {
   "c1.bodyHtml":
     "A <em>lattice</em> is an infinite grid of points: everything you reach by adding two vectors as many times as you like. But the same grid can be described by very different vectors. <span class='bob'>Bob</span> keeps a <strong>good basis</strong> to himself: two short, nearly perpendicular vectors. He publishes a <strong>bad basis</strong>: two long, nearly parallel vectors. Same points, other perspective.",
   "c1.hint":
-    "Each step replaces one vector by its sum with the other: the points do not move by a pixel, and the area of the cell stays the same. But looking at the grid through one basis or the other changes everything: that is the next chapter.",
+    "Each step replaces one vector by its sum with the other: the points do not move by a pixel, and the area of the cell stays the same. But cutting the plane with one basis or the other changes everything: that is the next chapter.",
   "c1.toPublic": "Scramble the basis ▶",
   "c1.toPrivate": "◀ Back to the good basis",
   "c1.newKeys": "New key",
@@ -124,25 +123,24 @@ const en: Record<Key, string> = {
 
   "c2.title": "The same message, seen by Bob and by Eve",
   "c2.bodyHtml":
-    "Each one looks at the grid <strong>in their own frame</strong>: their two vectors become their axes, and every lattice point gets integer coordinates. So, in their own frame, both see a perfectly square grid. The whole difference is what happens to the <span class='noise'>noise</span>. The message (white) is a lattice point; the ciphertext (yellow) is that point nudged a little. To decrypt, you round the yellow point to the nearest cell (Babai's rounding). For Bob the noise stays a small round cloud; for Eve the change of frame stretches it into a needle crossing dozens of cells.",
+    "Each one cuts the plane into <strong>cells with their own basis</strong>: every lattice point sits at the centre of its cell. Bob gets square cells; Eve, with the bad basis, long cells as thin as blades. The message (white) is a lattice point; the ciphertext (yellow) is that point nudged a little by the <span class='noise'>noise</span>. Decrypting means looking at <strong>which cell the yellow point falls in</strong> (Babai's rounding): for Bob, the message's; for Eve, hardly ever.",
   "c2.hint":
-    "Tap a cell to put the message there, drag the yellow point in either frame: you are the noise. The small yellow dots are 150 other draws of the same noise.",
+    "Tap a point to put the message there, drag the yellow point in either panel. The small yellow dots are 150 other draws of the same noise: the same cloud on both sides, but not in the same cells.",
   "c2.noise": "Noise",
   "c2.reroll": "New noise",
-  "c2.replay": "▶ Replay the change of frame",
-  "c2.world": "the world, as it is",
-  "c2.bobFrame": "Bob's frame (good basis)",
-  "c2.eveFrame": "Eve's frame (bad basis)",
-  "c2.bobLine": "Bob: message at {m}, he rounds to {r}",
-  "c2.eveLine": "Eve: message at {m}, she rounds to {r}",
-  "c2.spread": "the noise spreads over ≈ {n} cells",
+  "c2.bobFrame": "Bob's cells (good basis)",
+  "c2.eveFrame": "Eve's cells (bad basis)",
+  "c2.bobLine": "Bob: message at {m}, the ciphertext falls in the cell of {r}",
+  "c2.eveLine": "Eve: message at {m}, the ciphertext falls in the cell of {r}",
+  "c2.inCell": "{n} draws out of 150 in the right cell",
+  "c2.cellSize": "cells of {l} × {w}",
   "c2.message": "message",
   "c2.cipher": "ciphertext",
   "c2.chartTitle": "Success rate against noise (400 trials per point)",
   "c2.chartBob": "Bob (good basis)",
   "c2.chartEve": "Eve (bad basis)",
   "c2.takeaway":
-    "Same points, same message, same noise. But in Eve's frame the noise is huge: the rounding lands anywhere.",
+    "Same points, same message, same noise. Only the shape of the cells changes: Eve's are so thin that the noise almost always leaves them.",
 
   "c3.title": "Your turn: you are Eve",
   "c3.bodyHtml":

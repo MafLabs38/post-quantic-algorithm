@@ -1,35 +1,23 @@
-// Chapter 2: the same message and the same noise, seen in Bob's frame and in Eve's frame. In a frame, a lattice point
-// is drawn at its coordinates in that basis, so each one sees a square grid; what differs is the noise, which Eve's
-// change of frame stretches into a needle. The change of frame is animated: every point slides from where it is in
-// the world to where its coordinates put it.
+// Chapter 2: the same world in two panels, the same lattice points, the same message and the same noise. Each panel
+// cuts the plane into cells with its owner's basis, every lattice point at the centre of its cell: squares for Bob,
+// long thin blades for Eve. Decrypting is finding which cell the ciphertext falls in (Babai's rounding).
 
 import {
   type Basis,
   type Vec,
   add,
+  area,
   babai,
   combine,
   coordinates,
   forEachPoint,
-  lerp,
   norm,
   samePoint,
   scale,
   sub,
   vec,
 } from "../lattice";
-import {
-  type Stage,
-  alpha,
-  animate,
-  arrow,
-  colors,
-  createStage,
-  disc,
-  label,
-  reducedMotion,
-  ring,
-} from "../draw";
+import { type Stage, alpha, arrow, colors, createStage, disc, label, ring } from "../draw";
 import { keys, onKeysChange } from "../keys";
 import { formatNumber, onLangChange, t, type TextKey } from "../i18n";
 import { gaussian } from "../random";
@@ -39,8 +27,7 @@ const SIGMAS = Array.from({ length: 41 }, (_, i) => i * 0.02);
 const TRIALS = 400;
 const CLOUD = 150;
 const GRAB_RADIUS = 28;
-const CELLS_ACROSS = 7;
-const MORPH_MS = 2200;
+const UNITS_ACROSS = 7;
 
 interface Curves {
   bob: number[];
@@ -68,13 +55,12 @@ function successCurves(privateBasis: Basis, publicBasis: Basis): Curves {
 
 const coords = (basis: Basis, w: Vec): Vec => {
   const [c1, c2] = coordinates(basis, w);
-  return vec(c1, c2);
+  return vec(Math.round(c1), Math.round(c2));
 };
-const roundVec = (v: Vec): Vec => vec(Math.round(v.x), Math.round(v.y));
-const atCoords = (basis: Basis, c: Vec): Vec => combine(basis, c.x, c.y);
 const minus = (n: number): string => String(n).replace("-", "−");
 const pair = (v: Vec): string => `(${minus(v.x)}, ${minus(v.y)})`;
 const normal = (): Vec => vec(gaussian(), gaussian());
+const CORNERS = [vec(-0.5, -0.5), vec(0.5, -0.5), vec(0.5, 0.5), vec(-0.5, 0.5)];
 
 interface Panel {
   redraw: () => void;
@@ -83,16 +69,13 @@ interface Panel {
 
 export function setupNoise(): void {
   const slider = byId<HTMLInputElement>("c2-noise");
-  const replay = byId<HTMLButtonElement>("c2-replay");
 
-  // Not the origin, which is (0, 0) in every frame: elsewhere, the same point has different coordinates for each.
+  // Not the origin, which is (0, 0) in every basis: elsewhere, the same point has different coordinates for each.
   const startMessage = (): Vec => combine(keys().privateBasis, 2, 1);
   let message = startMessage();
   let z = normal(); // the noise of the ciphertext, as a standard normal sample
   let cloud = Array.from({ length: CLOUD }, normal);
   let sigma = Number(slider.value);
-  let morph = reducedMotion() ? 1 : 0; // 0: the world as it is, 1: each one's own frame
-  let morphing = false;
   let curves = successCurves(keys().privateBasis, keys().publicBasis);
   let dragging: Panel | null = null;
 
@@ -111,108 +94,106 @@ export function setupNoise(): void {
     let unit = 1;
     let centre = vec(0, 0);
 
-    /** Where a world point is drawn: its world position, its coordinates in this basis, or in between. */
-    const place = (w: Vec): Vec => lerp(w, coords(basis(), w), morph);
-    const toScreen = (w: Vec): Vec => {
-      const p = sub(place(w), place(message));
-      return vec(centre.x + p.x * unit, centre.y - p.y * unit);
+    // The same camera in both panels: centred on the message, in world units.
+    const toScreen = (w: Vec): Vec =>
+      vec(centre.x + (w.x - message.x) * unit, centre.y - (w.y - message.y) * unit);
+    const toWorld = (s: Vec): Vec =>
+      vec(message.x + (s.x - centre.x) / unit, message.y - (s.y - centre.y) / unit);
+
+    /** The cell of a lattice point: the point ± ½b1 ± ½b2, everything that rounds to it in this basis. */
+    const cellPath = (ctx: CanvasRenderingContext2D, b: Basis, point: Vec): void => {
+      ctx.beginPath();
+      CORNERS.forEach((d, i) => {
+        const s = toScreen(add(point, combine(b, d.x, d.y)));
+        if (i === 0) ctx.moveTo(s.x, s.y);
+        else ctx.lineTo(s.x, s.y);
+      });
+      ctx.closePath();
     };
 
     const draw = (stage: Stage): void => {
       const { ctx, width, height } = stage;
       const b = basis();
-      unit = Math.min(width, height) / CELLS_ACROSS;
+      const good = keys().privateBasis;
+      unit = Math.min(width, height) / UNITS_ACROSS;
       centre = vec(width / 2, height / 2);
-      const m = roundVec(coords(b, message));
-      const reach = Math.ceil(Math.max(width, height) / 2 / unit) + 1;
+      const viewRadius = Math.hypot(width, height) / 2 / unit;
+      const cellReach = (norm(b[0]) + norm(b[1])) / 2;
 
-      // Grid lines of this basis around the message (square once in the frame).
-      ctx.strokeStyle = alpha(color, 0.28);
+      // The tiling: every lattice point whose cell can reach the panel, as a checkerboard of this basis's cells. Every
+      // cell has the same area, so a long cell is a thin one: below a few pixels of width, only the fill shows.
+      const r = viewRadius + cellReach + 1;
+      const thinPixels = (area(b) / Math.max(norm(b[0]), norm(b[1]))) * unit;
+      const edges = thinPixels > 12;
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let k = -reach; k <= reach; k++) {
-        for (const [from, to] of [
-          [vec(m.x + k, m.y - reach), vec(m.x + k, m.y + reach)],
-          [vec(m.x - reach, m.y + k), vec(m.x + reach, m.y + k)],
-        ] as const) {
-          const a = toScreen(atCoords(b, from));
-          const c = toScreen(atCoords(b, to));
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(c.x, c.y);
+      forEachPoint(good, message.x - r, message.x + r, message.y - r, message.y + r, (p) => {
+        const k = coords(b, p);
+        cellPath(ctx, b, p);
+        ctx.fillStyle = alpha(color, (k.x + k.y) % 2 === 0 ? (edges ? 0.13 : 0.24) : 0.03);
+        ctx.fill();
+        if (edges) {
+          ctx.strokeStyle = alpha(color, 0.35);
+          ctx.stroke();
         }
-      }
-      ctx.stroke();
-
-      // Lattice points: the ones near the message in this frame, and the ones near it in the world.
-      const seen = new Set<string>();
-      const dot = (w: Vec): void => {
-        const key = pair(roundVec(coords(keys().privateBasis, w)));
-        if (seen.has(key)) return;
-        seen.add(key);
-        const s = toScreen(w);
-        if (s.x > -6 && s.x < width + 6 && s.y > -6 && s.y < height + 6) disc(ctx, s, 3, colors.point);
-      };
-      for (let i = -reach; i <= reach; i++) {
-        for (let j = -reach; j <= reach; j++) dot(atCoords(b, vec(m.x + i, m.y + j)));
-      }
-      forEachPoint(
-        keys().privateBasis,
-        message.x - reach,
-        message.x + reach,
-        message.y - reach,
-        message.y + reach,
-        dot,
-      );
-
-      // Rounding cell: every point that rounds back to the message in this basis.
-      const corners = [vec(-0.5, -0.5), vec(0.5, -0.5), vec(0.5, 0.5), vec(-0.5, 0.5)].map((d) =>
-        toScreen(atCoords(b, add(m, d))),
-      );
-      ctx.beginPath();
-      corners.forEach((c, i) => {
-        if (i === 0) ctx.moveTo(c.x, c.y);
-        else ctx.lineTo(c.x, c.y);
       });
-      ctx.closePath();
-      ctx.fillStyle = alpha(color, 0.22);
-      ctx.fill();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
 
-      // The basis vectors, drawn from the message: they become the unit axes of the frame.
+      // The message's cell, and the cell the ciphertext falls in (the same one when decryption works).
+      const c = cipher();
+      const decoded = babai(b, c);
+      const ok = samePoint(decoded, message);
+      cellPath(ctx, b, message);
+      ctx.fillStyle = alpha(color, 0.38);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+      if (!ok) {
+        cellPath(ctx, b, decoded);
+        ctx.fillStyle = alpha(colors.noise, 0.18);
+        ctx.fill();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = colors.noise;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // The lattice points: the same in both panels.
+      forEachPoint(
+        good,
+        message.x - viewRadius,
+        message.x + viewRadius,
+        message.y - viewRadius,
+        message.y + viewRadius,
+        (p) => {
+          disc(ctx, toScreen(p), 3, colors.point);
+        },
+      );
+
+      // The basis vectors from the message (Eve's run off the panel: they are that long).
       const ms = toScreen(message);
       b.forEach((v, i) => {
         const tip = toScreen(add(message, v));
-        arrow(ctx, ms, tip, alpha(color, 0.9), 2.5);
-        label(ctx, i === 0 ? "b₁" : "b₂", vec(tip.x + 8, tip.y - 8), color, "left", 13);
+        arrow(ctx, ms, tip, color, 2.5);
+        const at = toScreen(add(message, scale(v, Math.min(1, 1.4 / norm(v)))));
+        label(ctx, i === 0 ? "b₁" : "b₂", vec(at.x + 10, at.y - 10), color, "left", 13);
       });
 
-      // The noise: 150 draws, then the ciphertext and where it rounds to.
-      for (const n of cloud) disc(ctx, toScreen(add(message, scale(n, sigma))), 2, alpha(colors.noise, 0.4));
-      const c = cipher();
+      // The noise: 150 draws, then the ciphertext and the centre of the cell it falls in.
+      for (const n of cloud) disc(ctx, toScreen(add(message, scale(n, sigma))), 2, alpha(colors.noise, 0.5));
       const cs = toScreen(c);
-      const rs = toScreen(atCoords(b, roundVec(coords(b, c))));
-      const inside = rs.x > 10 && rs.x < width - 10 && rs.y > 10 && rs.y < height - 10;
+      const ds = toScreen(decoded);
+      const inside = ds.x > 10 && ds.x < width - 10 && ds.y > 10 && ds.y < height - 10;
       if (inside) {
-        ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(cs.x, cs.y);
-        ctx.lineTo(rs.x, rs.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ring(ctx, rs, 14, color, 2.5);
+        ring(ctx, ds, 14, ok ? color : colors.noise, 2.5);
       } else {
-        // The rounded point is off the panel: an arrow at the edge points to it.
-        const d = sub(rs, cs);
+        // The centre of that cell is off the panel: an arrow at the edge points to it.
+        const d = sub(ds, cs);
         const tMax = Math.min(
           d.x > 0 ? (width - 16 - cs.x) / d.x : d.x < 0 ? (16 - cs.x) / d.x : Infinity,
           d.y > 0 ? (height - 16 - cs.y) / d.y : d.y < 0 ? (16 - cs.y) / d.y : Infinity,
         );
         const edge = add(cs, scale(d, Math.max(0, tMax)));
-        arrow(ctx, add(cs, scale(sub(edge, cs), 0.55)), edge, color, 2.5);
+        arrow(ctx, add(cs, scale(sub(edge, cs), 0.55)), edge, colors.noise, 2.5);
       }
 
       const away = sub(cs, ms);
@@ -223,70 +204,52 @@ export function setupNoise(): void {
       ring(ctx, cs, dragging ? 15 : 12, alpha(colors.noise, 0.45), 2);
       label(ctx, t("c2.cipher"), add(cs, scale(dir, 28)), colors.noise, "center", 12);
 
-      const inFrame = morph >= 0.5;
+      // Size of a cell: its longest diagonal and its thinnest width.
+      const length = Math.max(norm(add(b[0], b[1])), norm(sub(b[0], b[1])));
+      const thinness = area(b) / Math.max(norm(b[0]), norm(b[1]));
+      const inCell = cloud.filter((n) => samePoint(babai(b, add(message, scale(n, sigma))), message)).length;
+      label(ctx, t(titleKey), vec(12, 16), color, "left", 13);
       label(
         ctx,
-        inFrame ? t(titleKey) : t("c2.world"),
-        vec(12, 16),
-        inFrame ? color : colors.text,
+        t("c2.cellSize", { l: formatNumber(length, 1), w: formatNumber(thinness, 2) }),
+        vec(12, 34),
+        colors.muted,
         "left",
-        13,
+        11.5,
       );
-      if (morph === 1) {
-        const spread = Math.max(
-          ...cloud.map((n) => {
-            const d = sub(coords(b, add(message, scale(n, sigma))), m);
-            return Math.max(Math.abs(d.x), Math.abs(d.y));
-          }),
-        );
-        label(
-          ctx,
-          t("c2.spread", { n: formatNumber(Math.max(1, spread * 2), 0) }),
-          vec(12, height - 14),
-          colors.noise,
-          "left",
-          12,
-        );
-      }
+      label(ctx, t("c2.inCell", { n: inCell }), vec(12, height - 14), colors.noise, "left", 12);
     };
 
     const redraw = createStage(canvas, (w) => Math.min(420, Math.max(280, w * 0.82)), draw);
 
     const refreshText = (): void => {
       const b = basis();
-      const m = roundVec(coords(b, message));
-      const r = roundVec(coords(b, cipher()));
-      const ok = r.x === m.x && r.y === m.y;
-      verdict.textContent = `${t(lineKey, { m: pair(m), r: pair(r) })} ${ok ? "✓" : "✗"}`;
+      const decoded = babai(b, cipher());
+      const ok = samePoint(decoded, message);
+      verdict.textContent = `${t(lineKey, { m: pair(coords(b, message)), r: pair(coords(b, decoded)) })} ${ok ? "✓" : "✗"}`;
       verdict.classList.toggle("ko", !ok);
     };
 
-    const pointerWorld = (event: PointerEvent): Vec => {
+    const pointer = (event: PointerEvent): Vec => {
       const rect = canvas.getBoundingClientRect();
-      const offset = vec(
-        (event.clientX - rect.left - centre.x) / unit,
-        -(event.clientY - rect.top - centre.y) / unit,
-      );
-      return atCoords(basis(), add(coords(basis(), message), offset));
+      return vec(event.clientX - rect.left, event.clientY - rect.top);
     };
 
     const panel: Panel = { redraw, refreshText };
     canvas.addEventListener("pointerdown", (event) => {
-      if (morph < 1) return;
-      const rect = canvas.getBoundingClientRect();
-      const cs = toScreen(cipher());
-      if (norm(sub(vec(event.clientX - rect.left, event.clientY - rect.top), cs)) <= GRAB_RADIUS) {
+      const p = pointer(event);
+      if (norm(sub(p, toScreen(cipher()))) <= GRAB_RADIUS) {
         dragging = panel;
         canvas.setPointerCapture(event.pointerId);
       } else {
-        message = atCoords(basis(), roundVec(coords(basis(), pointerWorld(event))));
+        message = babai(keys().privateBasis, toWorld(p));
         z = normal();
       }
       refresh();
     });
     canvas.addEventListener("pointermove", (event) => {
       if (dragging !== panel) return;
-      z = scale(sub(pointerWorld(event), message), 1 / Math.max(sigma, 0.01));
+      z = scale(sub(toWorld(pointer(event)), message), 1 / Math.max(sigma, 0.01));
       if (sigma < 0.01) {
         sigma = 0.01;
         slider.value = String(sigma);
@@ -367,33 +330,9 @@ export function setupNoise(): void {
       panel.refreshText();
       panel.redraw();
     }
-    replay.textContent = t("c2.replay");
-    replay.disabled = morphing;
     redrawChart();
   }
 
-  const playMorph = (): void => {
-    if (morphing) return;
-    morphing = true;
-    morph = 0;
-    refresh();
-    window.setTimeout(() => {
-      animate(
-        MORPH_MS,
-        (k) => {
-          morph = k;
-          for (const panel of panels) panel.redraw();
-        },
-        () => {
-          morph = 1;
-          morphing = false;
-          refresh();
-        },
-      );
-    }, 700);
-  };
-
-  replay.addEventListener("click", playMorph);
   slider.addEventListener("input", () => {
     sigma = Number(slider.value);
     refresh();
@@ -409,17 +348,5 @@ export function setupNoise(): void {
     refresh();
   });
   onLangChange(refresh);
-
-  // The change of frame plays on its own the first time the chapter comes into view.
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        observer.disconnect();
-        if (morph < 1) playMorph();
-      }
-    },
-    { threshold: 0.5 },
-  );
-  observer.observe(byId("c2-bob-canvas"));
   refresh();
 }
