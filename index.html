@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Le point introuvable — la crypto post-quantique en 2D</title>
+    <meta
+      name="description"
+      content="Pourquoi un ordinateur quantique ne retrouve pas le point caché : la cryptographie post-quantique (ML-KEM, LWE) expliquée en 2D, à manipuler du bout des doigts."
+    />
+    <meta name="theme-color" content="#0b0f1a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Le point introuvable" />
+    <meta
+      property="og:description"
+      content="La cryptographie post-quantique en 2D : une bonne base, une mauvaise base, et un point que personne d'autre ne retrouve."
+    />
+    <meta property="og:image" content="__SITE_URL__/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <button id="lang" class="lang" type="button"></button>
+
+    <header class="hero">
+      <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-text">
+        <p class="kicker" data-i18n="hero.kicker"></p>
+        <h1 data-i18n="hero.title"></h1>
+        <p class="lede" data-i18n-html="hero.ledeHtml"></p>
+        <a class="cta" href="#c1" data-i18n="hero.cta"></a>
+      </div>
+    </header>
+
+    <main>
+      <section id="c1" class="chapter">
+        <div class="chapter-head">
+          <span class="num">1</span>
+          <h2 data-i18n="c1.title"></h2>
+        </div>
+        <p data-i18n-html="c1.bodyHtml"></p>
+        <div class="stage"><canvas id="c1-canvas"></canvas></div>
+        <p id="c1-stats" class="stats"></p>
+        <div class="controls">
+          <button id="c1-toggle" type="button" class="primary"></button>
+          <button id="c1-new" type="button" data-i18n="c1.newKeys"></button>
+        </div>
+        <p class="hint" data-i18n="c1.hint"></p>
+      </section>
+
+      <section id="c2" class="chapter">
+        <div class="chapter-head">
+          <span class="num">2</span>
+          <h2 data-i18n="c2.title"></h2>
+        </div>
+        <p data-i18n-html="c2.bodyHtml"></p>
+        <div class="stage"><canvas id="c2-canvas" class="draggable"></canvas></div>
+        <div class="verdicts">
+          <p id="c2-bob" class="verdict bob"></p>
+          <p id="c2-eve" class="verdict eve"></p>
+        </div>
+        <div class="controls">
+          <label class="slider">
+            <span data-i18n="c2.noise"></span>
+            <input id="c2-noise" type="range" min="0" max="0.8" step="0.01" value="0.22" />
+          </label>
+          <button id="c2-reroll" type="button" class="primary" data-i18n="c2.reroll"></button>
+        </div>
+        <p class="hint" data-i18n="c2.hint"></p>
+        <figure class="chart">
+          <figcaption data-i18n="c2.chartTitle"></figcaption>
+          <div class="stage"><canvas id="c2-chart"></canvas></div>
+        </figure>
+        <p class="takeaway" data-i18n="c2.takeaway"></p>
+      </section>
+
+      <section id="c3" class="chapter">
+        <div class="chapter-head">
+          <span class="num">3</span>
+          <h2 data-i18n="c3.title"></h2>
+        </div>
+        <p data-i18n-html="c3.bodyHtml"></p>
+        <div class="stage"><canvas id="c3-canvas"></canvas></div>
+        <div class="meter" aria-hidden="true"><div id="c3-meter" class="meter-fill"></div></div>
+        <p id="c3-stats" class="stats"></p>
+        <div class="moves">
+          <button type="button" data-move="0,1">b₁ + b₂</button>
+          <button type="button" data-move="0,-1">b₁ − b₂</button>
+          <button type="button" data-move="1,1">b₂ + b₁</button>
+          <button type="button" data-move="1,-1">b₂ − b₁</button>
+        </div>
+        <div class="controls">
+          <button id="c3-auto" type="button" class="primary" data-i18n="c3.auto"></button>
+          <button id="c3-undo" type="button" data-i18n="c3.undo"></button>
+          <button id="c3-reset" type="button" data-i18n="c3.reset"></button>
+        </div>
+        <p id="c3-win" class="win" hidden></p>
+        <p class="hint" data-i18n="c3.gaussNote"></p>
+
+        <h3 data-i18n="c3.realTitle"></h3>
+        <p data-i18n-html="c3.realBodyHtml"></p>
+        <div id="c3-cards" class="cards"></div>
+        <p class="hint" data-i18n-html="c3.quantumHtml"></p>
+      </section>
+
+      <section id="c4" class="chapter">
+        <div class="chapter-head">
+          <span class="num">4</span>
+          <h2 data-i18n="c4.title"></h2>
+        </div>
+        <p data-i18n-html="c4.bodyHtml"></p>
+        <form id="c4-form" class="send">
+          <input
+            id="c4-text"
+            type="text"
+            maxlength="32"
+            autocomplete="off"
+            data-i18n-placeholder="c4.placeholder"
+          />
+          <button type="submit" class="primary" data-i18n="c4.send"></button>
+        </form>
+        <div class="stage"><canvas id="c4-canvas"></canvas></div>
+        <div class="readouts">
+          <p class="readout bob"><span data-i18n="c4.bobReads"></span> <output id="c4-bob"></output></p>
+          <p class="readout eve"><span data-i18n="c4.eveReads"></span> <output id="c4-eve"></output></p>
+        </div>
+        <p id="c4-last" class="stats mono"></p>
+        <div class="controls">
+          <label class="slider">
+            <span data-i18n="c4.noise"></span>
+            <input id="c4-noise" type="range" min="0" max="200" step="1" value="20" />
+          </label>
+        </div>
+        <p class="hint" data-i18n-html="c4.noteHtml"></p>
+      </section>
+
+      <section class="chapter outro">
+        <h2 data-i18n="out.title"></h2>
+        <ul>
+          <li data-i18n-html="out.gghHtml"></li>
+          <li data-i18n-html="out.kemHtml"></li>
+          <li data-i18n-html="out.toyHtml"></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer><p data-i18n-html="out.footerHtml"></p></footer>
+  </body>
+</html>
