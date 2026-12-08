@@ -54,7 +54,7 @@ The image needs nothing writable but `/tmp`. `GET /healthz` answers `ok`.
 
 `lint` (ESLint with type-checked rules, Prettier, `tsc`, build) and `image` (hadolint, build, Grype scan failing on
 a fixed high or critical vulnerability). Pushes to `main` publish `ghcr.io/maflabs38/post-quantic-algorithm`
-(`0.1.<run>`, `latest`). CodeQL runs on every pull request and weekly.
+(`0.1.<run>`, `sha-<commit>`, `latest`); only the `publish` job can write to the registry, and it pushes the very image that was scanned. CodeQL runs on every pull request and weekly.
 
 ## License
 
