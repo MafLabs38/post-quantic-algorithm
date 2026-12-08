@@ -9,9 +9,13 @@ COPY public ./public
 COPY src ./src
 RUN SITE_URL="$SITE_URL" npm run build
 
-# Unprivileged nginx: runs as uid 101, listens on 8080, writes only to /tmp. The site files belong to root and are
-# read-only for the server. Run the container with a read-only root filesystem and a tmpfs on /tmp.
-FROM nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+# Unprivileged nginx (stable branch): runs as uid 101, listens on 8080, writes only to /tmp. The site files belong to
+# root and are read-only for the server. Run the container with a read-only root filesystem and a tmpfs on /tmp.
+FROM nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+# The base image is rebuilt less often than Alpine publishes security fixes: take them at build time.
+USER root
+# hadolint ignore=DL3017,DL3018
+RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /build/dist /usr/share/nginx/html
 LABEL org.opencontainers.image.source="https://github.com/MafLabs38/post-quantic-algorithm" \
