@@ -7,9 +7,11 @@ A playful, interactive page that shows why lattice-based cryptography (the famil
 
 1. **One lattice, two points of view.** A good basis (short, nearly orthogonal vectors) turns into a bad one (long,
    nearly parallel vectors) through elementary moves. The points never move: it is the same lattice.
-2. **Hiding a message in noise.** The message is a lattice point; the ciphertext is that point plus noise. Bob rounds
-   with the good basis (Babai's rounding) and finds it; Eve rounds with the bad basis and lands far away. A Monte
-   Carlo chart shows both success rates against the noise.
+2. **The same message, seen by Bob and by Eve.** Two panels show the lattice in each one's own frame: a point is
+   drawn at its coordinates in that basis, so both see a square grid, and the change of frame is animated from the
+   world. The message (a lattice point) and the ciphertext (the point plus noise) are the same in both; Bob's frame
+   keeps the noise a small round cloud, Eve's stretches it into a needle across many cells, so her rounding (Babai)
+   lands elsewhere. A Monte Carlo chart shows both success rates against the noise.
 3. **Your turn: you are Eve.** Straighten the public basis by hand, or let Lagrange–Gauss reduction do it. Easy in
    2D; the page then gives the order of magnitude for ML-KEM-512/768/1024 (core-SVP estimates of the Kyber
    specification).

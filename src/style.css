@@ -321,13 +321,18 @@ button.primary:hover:not(:disabled) {
   accent-color: var(--noise);
 }
 
-/* Chapter 2 */
-.verdicts {
+.frames {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
+  gap: 0.8rem;
+  margin-top: 1.2rem;
 }
 
+.frame .stage {
+  margin: 0 0 0.5rem;
+}
+
+/* Chapter 2 */
 .verdict {
   margin: 0;
   padding: 0.55rem 0.8rem;
@@ -488,7 +493,7 @@ footer {
     font-size: 16px;
   }
 
-  .verdicts {
+  .frames {
     grid-template-columns: 1fr;
   }
 

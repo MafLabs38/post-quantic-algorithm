@@ -57,17 +57,25 @@
           <h2 data-i18n="c2.title"></h2>
         </div>
         <p data-i18n-html="c2.bodyHtml"></p>
-        <div class="stage"><canvas id="c2-canvas" class="draggable"></canvas></div>
-        <div class="verdicts">
-          <p id="c2-bob" class="verdict bob"></p>
-          <p id="c2-eve" class="verdict eve"></p>
+        <div class="frames">
+          <div class="frame">
+            <div class="stage"><canvas id="c2-bob-canvas" class="draggable"></canvas></div>
+            <p id="c2-bob" class="verdict bob"></p>
+          </div>
+          <div class="frame">
+            <div class="stage"><canvas id="c2-eve-canvas" class="draggable"></canvas></div>
+            <p id="c2-eve" class="verdict eve"></p>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="c2-replay" type="button" class="primary"></button>
+          <button id="c2-reroll" type="button" data-i18n="c2.reroll"></button>
         </div>
         <div class="controls">
           <label class="slider">
             <span data-i18n="c2.noise"></span>
             <input id="c2-noise" type="range" min="0" max="0.8" step="0.01" value="0.22" />
           </label>
-          <button id="c2-reroll" type="button" class="primary" data-i18n="c2.reroll"></button>
         </div>
         <p class="hint" data-i18n="c2.hint"></p>
         <figure class="chart">

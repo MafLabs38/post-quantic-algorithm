@@ -260,7 +260,8 @@ export function animate(ms: number, frame: (t: number) => void, done?: () => voi
   }
   const start = performance.now();
   const tick = (now: number): void => {
-    const raw = Math.min(1, (now - start) / ms);
+    // A frame timestamp can precede the start time: clamp, or the first frame would run backwards.
+    const raw = Math.min(1, Math.max(0, (now - start) / ms));
     frame(raw < 0.5 ? 4 * raw ** 3 : 1 - (-2 * raw + 2) ** 3 / 2);
     if (raw < 1) requestAnimationFrame(tick);
     else done?.();

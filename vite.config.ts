@@ -13,7 +13,7 @@ export default defineConfig({
   ],
   build: {
     target: "es2022",
-    sourcemap: false,
+    sourcemap: process.env.SOURCEMAP === "1",
     assetsInlineLimit: 0,
   },
 });
