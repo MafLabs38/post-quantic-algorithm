@@ -13,7 +13,7 @@ RUN SITE_URL="$SITE_URL" npm run build
 # root and are read-only for the server. Run the container with a read-only root filesystem and a tmpfs on /tmp.
 FROM nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
 # The base image is rebuilt less often than Alpine publishes security fixes: take them at build time.
-USER root
+USER 0
 # hadolint ignore=DL3017,DL3018
 RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/conf.d/default.conf
